@@ -62,11 +62,9 @@ func TestFfpTagParseMissingParamErr_parseFfpTag(t *testing.T) {
 
 	err := parseFlatfileTag(testVal, &flatfileTag{})
 
-	if err == nil {
-		t.Error("parseFfpTag should return missing parameter error")
+	if err != ErrMissingParam {
+		t.Errorf("parseFfpTag should return ErrMissingParam, got: %v", err)
 	}
-	t.Log(testVal)
-	t.Log(err)
 }
 
 func TestFfpTagParseLenRangeErr_parseFfpTag(t *testing.T) {

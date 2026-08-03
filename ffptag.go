@@ -18,6 +18,13 @@ type flatfileTag struct {
 	condChk  bool
 }
 
+var (
+	ErrMissingParam          = errors.New("flatfile.parseFlatfileTag: Not enough ffp tag params provided")
+	ErrInvalidTagFormat      = errors.New("flatfile.parseFlatfileTag: Invalid formatting of named option")
+	ErrInvalidTagParam       = errors.New("flatfile.parseFlatfileTag: Invalid tag parameter")
+	ErrMissingColumnOrLength = errors.New("flatfile.parseFlatfileTag: Column or length option not provided")
+)
+
 var parseFuncMap = map[string]func(string, *flatfileTag) error{
 	"col":       parseColumnOption,
 	"column":    parseColumnOption,
@@ -53,7 +60,7 @@ func parseFlatfileTag(fieldTag string, ffpTag *flatfileTag) error {
 	params := strings.Split(fieldTag, ",")
 	//column and length parameters must be provided
 	if len(params) < 2 {
-		return errors.Errorf("flatfile.parseFlatfileTag: Not enough ffp tag params provided.\nColumn and length parameters must be provided.\nMust be in form `flatfile:\"col,len\"`")
+		return ErrMissingParam
 	}
 
 	for idx, param := range params {
@@ -61,12 +68,12 @@ func parseFlatfileTag(fieldTag string, ffpTag *flatfileTag) error {
 		if strings.Contains(param, "=") {
 			options := strings.Split(param, "=")
 			if len(options) != 2 {
-				return errors.Errorf("flatfile.parseFlatfileTag: Invalid formatting of named option '%v'\nNamed options should be in the form option=value\nValid options:%v", options, validOptions)
+				return ErrInvalidTagFormat
 			}
 			if funcVal, exists := parseFuncMap[options[0]]; exists {
 				err = funcVal(options[1], ffpTag)
 			} else {
-				return errors.Errorf("flatfile.parseFlatfileTag: Invalid tag parameter %s\nValid options: %v", options[0], validOptions)
+				return ErrInvalidTagParam
 			}
 		} else {
 			//assume user is using positional options
@@ -89,7 +96,7 @@ func parseFlatfileTag(fieldTag string, ffpTag *flatfileTag) error {
 	}
 
 	if ffpTag.length == 0 || ffpTag.col == 0 {
-		return errors.New("flatfile.parseFlatfileTag: Column or length option not provided")
+		return ErrMissingColumnOrLength
 	}
 	return nil
 }
